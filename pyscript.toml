@@ -1,0 +1,3 @@
+[[fetch]]
+from = "./py/"
+files = ["scoring.py", "state.py", "dice.py", "turn.py", "ui.py"]
