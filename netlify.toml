@@ -1,2 +1,12 @@
 [build]
   publish = "."
+
+[[headers]]
+  for = "/py/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/pyscript.toml"
+  [headers.values]
+    Cache-Control = "no-cache"

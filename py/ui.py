@@ -30,24 +30,31 @@ def _display_value(category, score):
     return str(diff)
 
 
-def _cell_html(state, player_index, category):
+def _any_nonzero_open(state):
+    scorecard = state.current_scorecard
+    open_categories = [c for c in CATEGORIES if scorecard[c] is None]
+    return any(score_category(c, state.dice) > 0 for c in open_categories)
+
+
+def _cell_html(state, player_index, category, any_nonzero_open):
     scorecard = state.scorecards[player_index]
     value = scorecard[category]
     if value is not None:
         return f'<td class="filled">{_display_value(category, value)}</td>'
     if player_index == state.current_player_index and state.rolls_done > 0:
         preview = score_category(category, state.dice)
-        if any(state.held) and preview == 0:
+        if any(state.held) and any_nonzero_open and preview == 0:
             return '<td class="open">–</td>'
         return f'<td class="preview" data-category="{category}">{_display_value(category, preview)}</td>'
     return '<td class="open">–</td>'
 
 
 def render_scorecard(state):
+    any_nonzero_open = state.rolls_done > 0 and _any_nonzero_open(state)
     header = "<tr><th></th>" + "".join(f"<th>{name}</th>" for name in state.players) + "</tr>"
     rows = []
     for category in CATEGORIES:
-        cells = "".join(_cell_html(state, i, category) for i in range(len(state.players)))
+        cells = "".join(_cell_html(state, i, category, any_nonzero_open) for i in range(len(state.players)))
         rows.append(f'<tr><th>{CATEGORY_LABELS[category]}</th>{cells}</tr>')
         if category == "sexor":
             sub_cells = "".join(f"<td>{upper_subtotal(sc)}</td>" for sc in state.scorecards)
